@@ -253,7 +253,7 @@ export function createRenderer(canvas, terrain) {
       context.arc(lp.x, lp.y, 4, 0, Math.PI * 2);
       context.fill();
     }
-    text('RWY 27', (a.x + b.x) / 2, a.y - 16, 20, PALETTE.text, 'center');
+    text('RWY 36', (a.x + b.x) / 2, a.y - 16, 20, PALETTE.text, 'center');
   }
 
   /** The plane, chase view, banking with the stick and pitching with climb. */
@@ -401,10 +401,10 @@ export function createRenderer(canvas, terrain) {
     }
     // Throttle bar across the panel top.
     context.fillStyle = '#10131a';
-    context.fillRect(24, panelY + 10, 220, 12);
+    context.fillRect(24, panelY + 14, 220, 12);
     context.fillStyle = PALETTE.planeTeal;
-    context.fillRect(24, panelY + 10, 220 * state.throttle, 12);
-    text(`THR ${Math.round(state.throttle * 100)}%`, 252, panelY + 21, 15, PALETTE.muted, 'left');
+    context.fillRect(24, panelY + 14, 220 * state.throttle, 12);
+    text(`THR ${Math.round(state.throttle * 100)}%`, 252, panelY + 25, 15, PALETTE.muted, 'left');
   }
 
   function drawHud(state, heading) {
@@ -424,7 +424,7 @@ export function createRenderer(canvas, terrain) {
     text(fuelLabel(`${Math.round(state.fuel)}`), FIELD.width - 24, 92, 26, state.fuel < 25 ? PALETTE.danger : PALETTE.text, 'right');
     if (next) {
       const dist = Math.max(0, Math.round(next.s - state.s));
-      text(`NEXT RING ${dist}m`, FIELD.width / 2, 18, 24, PALETTE.ringGlow, 'center');
+      text(`NEXT RING ${Math.round(dist * 3.281)} FT`, FIELD.width / 2, 18, 24, PALETTE.ringGlow, 'center');
     } else if (state.s < terrain.runway.start) {
       text('RUNWAY AHEAD', FIELD.width / 2, 18, 24, PALETTE.runwayLight, 'center');
     }
