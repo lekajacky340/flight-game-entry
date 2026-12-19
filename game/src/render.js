@@ -18,7 +18,7 @@ const FOCAL = 520;
 const HORIZON_Y = 296;
 /** How far ahead the valley is drawn (metres). */
 const VIEW_DEPTH = 1100;
-const SLICE_STEP = 55;
+const SLICE_STEP = 32;
 
 function hexRgb(hex) {
   return [parseInt(hex.slice(1, 3), 16), parseInt(hex.slice(3, 5), 16), parseInt(hex.slice(5, 7), 16)];
@@ -151,8 +151,8 @@ export function createRenderer(canvas, terrain) {
         d,
         leftFloor: project(state, s, centre - half, floor),
         rightFloor: project(state, s, centre + half, floor),
-        leftTop: project(state, s, centre - half - 130, floor + 135),
-        rightTop: project(state, s, centre + half + 130, floor + 135),
+        leftTop: project(state, s, centre - half - 130, floor + 105),
+        rightTop: project(state, s, centre + half + 130, floor + 105),
         riverL: project(state, s, centre - 10, floor + 0.6),
         riverR: project(state, s, centre + 10, floor + 0.6),
         floorColor: mix(PALETTE.floorGrass, PALETTE.skyLow, haze),
@@ -169,6 +169,13 @@ export function createRenderer(canvas, terrain) {
       quad([far.leftFloor, far.rightFloor, near.rightFloor, near.leftFloor], far.floorColor);
       quad([far.riverL, far.riverR, near.riverR, near.riverL], far.riverColor);
     }
+    // A soft depth gradient over the valley floor: near ground a touch
+    // darker, which reads as distance and softens the slice seams.
+    const shade = context.createLinearGradient(0, HORIZON_Y, 0, FIELD.height);
+    shade.addColorStop(0, 'rgba(24, 18, 10, 0)');
+    shade.addColorStop(1, 'rgba(24, 18, 10, 0.20)');
+    context.fillStyle = shade;
+    context.fillRect(0, HORIZON_Y, FIELD.width, FIELD.height - HORIZON_Y);
   }
 
   function drawRings(state) {
@@ -236,9 +243,9 @@ export function createRenderer(canvas, terrain) {
   }
 
   /** The plane, chase view, banking with the stick and pitching with climb. */
-  function drawPlane(state, scale = 1) {
+  function drawPlane(state, scale = 1, yShift = 0) {
     const cx = FIELD.width / 2;
-    const cy = 452 - state.pitch * 26;
+    const cy = 452 - state.pitch * 26 + yShift;
     const w = 168 * scale;
     const h = 92 * scale;
     context.save();
@@ -358,8 +365,8 @@ export function createRenderer(canvas, terrain) {
     context.fillRect(0, panelY, FIELD.width, panelH);
     context.fillStyle = PALETTE.panelEdge;
     context.fillRect(0, panelY, FIELD.width, 3);
-    const r = big ? 82 : 46;
-    const cy = panelY + (big ? 118 : 66);
+    const r = big ? 82 : 40;
+    const cy = panelY + (big ? 118 : 56);
     const gap = big ? 300 : 210;
     const cx0 = FIELD.width / 2 - gap * 1.5;
     const altFt = Math.round(state.alt * 3.281);
@@ -369,9 +376,9 @@ export function createRenderer(canvas, terrain) {
     drawGauge(cx0 + gap * 2, cy, r, 'HDG', String(heading).padStart(3, '0'), heading / 360, false);
     drawGauge(cx0 + gap * 3, cy, r, 'FUEL', `${Math.round(state.fuel)}`, state.fuel / 100, state.fuel < 25);
     if (big) {
-      // Flaps + throttle readouts beside the gauges in cockpit close-up.
-      text(`THR ${Math.round(state.throttle * 100)}%`, FIELD.width / 2 - gap * 1.5, panelY + 252, 26, PALETTE.text, 'left');
-      text(state.flaps ? 'FLAPS DOWN' : 'FLAPS UP', FIELD.width / 2 + gap * 0.5, panelY + 252, 26, state.flaps ? PALETTE.good : PALETTE.muted, 'left');
+      // Flaps + throttle readouts below the gauges in cockpit close-up.
+      text(`THR ${Math.round(state.throttle * 100)}%`, FIELD.width / 2 - gap * 1.5, panelY + 276, 22, PALETTE.text, 'left');
+      text(state.flaps ? 'FLAPS DOWN' : 'FLAPS UP', FIELD.width / 2 + gap * 0.5, panelY + 276, 22, state.flaps ? PALETTE.good : PALETTE.muted, 'left');
     }
     // Throttle bar across the panel top.
     context.fillStyle = '#10131a';
@@ -458,7 +465,7 @@ export function createRenderer(canvas, terrain) {
       drawPanel('RIDGE RUNNER', TITLE_LINES, 'Press Space or click to fly');
       return;
     }
-    drawPlane(state, opts.cockpit ? 0.72 : 1);
+    drawPlane(state, opts.cockpit ? 0.72 : 1.12, opts.cockpit ? -150 : 0);
     drawInstruments(state, heading, !!opts.cockpit);
     drawHud(state, heading);
     drawMessage(opts.message, opts.messageAge ?? 0);
