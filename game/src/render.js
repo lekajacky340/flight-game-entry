@@ -395,9 +395,9 @@ export function createRenderer(canvas, terrain) {
     drawGauge(cx0 + gap * 2, cy, r, 'HDG', String(heading).padStart(3, '0'), heading / 360, false);
     drawGauge(cx0 + gap * 3, cy, r, 'FUEL', `${Math.round(state.fuel)}`, state.fuel / 100, state.fuel < 25);
     if (big) {
-      // Flaps + throttle readouts below the gauges in cockpit close-up.
-      text(`THR ${Math.round(state.throttle * 100)}%`, FIELD.width / 2 - gap * 1.5, panelY + 276, 22, PALETTE.text, 'left');
-      text(state.flaps ? 'FLAPS DOWN' : 'FLAPS UP', FIELD.width / 2 + gap * 0.5, panelY + 276, 22, state.flaps ? PALETTE.good : PALETTE.muted, 'left');
+      // Flaps state below the gauges in cockpit close-up (throttle is
+      // already shown by the bar at the top of the panel: don't repeat it).
+      text(state.flaps ? 'FLAPS DOWN' : 'FLAPS UP', FIELD.width / 2 - gap * 1.5, panelY + 276, 22, state.flaps ? PALETTE.good : PALETTE.muted, 'left');
     }
     // Throttle bar across the panel top.
     context.fillStyle = '#10131a';
