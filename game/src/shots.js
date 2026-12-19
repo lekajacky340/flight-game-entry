@@ -73,6 +73,22 @@ export function stageShot(name, flight, terrain) {
     if (events & EVENT_CRASH) break;
     if (flight.state.over) break;
   }
+  if (name === 'cover') {
+    // Bank into the next ring for the last 0.8 s, so the cover shows a
+    // turn (a rolled plane, a heading off 000) with the ring still close:
+    // aim past the ring's centre, on the side the ring sits off the
+    // centreline, so the stick is held over for the whole burst.
+    for (let index = 0; index < 48; index += 1) {
+      const state = flight.state;
+      const next = flight.nextRing();
+      if (!next || flight.state.over) break;
+      const side = next.x >= terrain.centre(next.s) ? 1 : -1;
+      const steer = Math.max(-1, Math.min(1, (next.x + 30 * side - state.x) / 8));
+      const climb = Math.max(-1, Math.min(1, (next.alt - state.alt) / 22));
+      events = flight.step(STEP, { steer, climb, throttleUp: false, throttleDown: false, flaps: false }, false);
+      if (flight.state.over) break;
+    }
+  }
   if (name === 'win') {
     if (flight.state.landed) return { screen: SCREEN_WIN, best: flight.state.score, cockpit: false };
     return { screen: SCREEN_OVER, best: flight.state.score, cockpit: false };

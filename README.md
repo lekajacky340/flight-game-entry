@@ -13,8 +13,9 @@ the canyon walls punish low flying.
 
 Each ring is a three-way decision: cut low through the centre for +150,
 slip through the edge for +60, or climb around it and lose the points.
-A gentle touchdown inside the landing window scores the landing bonus plus
-what fuel is left; anything else is a crash.
+A gentle touchdown inside the landing window (speed 24–52 m/s, i.e. 47–101 kt,
+aligned, sink under 7 m/s) scores the landing bonus plus what fuel is left;
+anything else is a crash.
 
 ## Run it
 

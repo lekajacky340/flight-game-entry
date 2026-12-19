@@ -64,13 +64,18 @@ export function createRenderer(canvas, terrain) {
   }
 
   const fonts = new Map();
-  function text(value, x, y, size, color, align, baseline = 'alphabetic') {
+  function text(value, x, y, size, color, align) {
     if (!fonts.has(size)) fonts.set(size, `bold ${size}px ${FONT}`);
     context.font = fonts.get(size);
     context.fillStyle = color;
     context.textAlign = align;
-    context.textBaseline = baseline;
+    // A soft dark halo keeps light text readable against the bright sky.
+    context.shadowColor = 'rgba(10, 12, 18, 0.6)';
+    context.shadowBlur = 5;
+    context.shadowOffsetY = 2;
     context.fillText(value, x, y);
+    context.shadowBlur = 0;
+    context.shadowOffsetY = 0;
   }
 
   /** Project a world point (s, x, alt) to field coordinates from the camera. */
@@ -102,6 +107,15 @@ export function createRenderer(canvas, terrain) {
     context.beginPath();
     context.arc(1040, 150, 40, 0, Math.PI * 2);
     context.fill();
+    // A few flat evening clouds, drifting slowly with distance down the course.
+    context.fillStyle = 'rgba(255, 244, 224, 0.5)';
+    const clouds = [[300, 92, 90], [720, 58, 120], [1120, 118, 80]];
+    for (const [cx, cy, w] of clouds) {
+      const x = ((cx - state.s * 0.05) % 1500 + 1500) % 1500 - 110;
+      context.beginPath();
+      context.ellipse(x, cy, w, w * 0.22, 0, 0, Math.PI * 2);
+      context.fill();
+    }
   }
 
   /** Two far ridge silhouettes, parallaxed by how far down the course we are. */
@@ -245,7 +259,7 @@ export function createRenderer(canvas, terrain) {
   /** The plane, chase view, banking with the stick and pitching with climb. */
   function drawPlane(state, scale = 1, yShift = 0) {
     const cx = FIELD.width / 2;
-    const cy = 452 - state.pitch * 26 + yShift;
+    const cy = 452 - state.pitch * 38 + yShift;
     const w = 168 * scale;
     const h = 92 * scale;
     context.save();
@@ -322,10 +336,15 @@ export function createRenderer(canvas, terrain) {
     context.arc(cx, cy, r, 0, Math.PI * 2);
     context.fill();
     context.restore();
-    context.strokeStyle = PALETTE.panelEdge;
-    context.lineWidth = 3;
+    context.strokeStyle = '#8a6d3b';
+    context.lineWidth = 5;
     context.beginPath();
     context.arc(cx, cy, r, 0, Math.PI * 2);
+    context.stroke();
+    context.strokeStyle = PALETTE.panelEdge;
+    context.lineWidth = 2;
+    context.beginPath();
+    context.arc(cx, cy, r - 4, 0, Math.PI * 2);
     context.stroke();
     // Ticks.
     context.strokeStyle = '#5a5142';
@@ -353,8 +372,8 @@ export function createRenderer(canvas, terrain) {
     context.beginPath();
     context.arc(cx, cy, 5, 0, Math.PI * 2);
     context.fill();
-    text(label, cx, cy + r + 20, 17, PALETTE.text, 'center');
-    text(value, cx, cy + r + 42, 20, danger ? PALETTE.danger : PALETTE.text, 'center');
+    text(label, cx, cy + r + 16, 17, PALETTE.text, 'center');
+    text(value, cx, cy + r + 34, 18, danger ? PALETTE.danger : PALETTE.text, 'center');
   }
 
   /** The lit instrument panel along the bottom, with the big HUD numbers. */
@@ -398,6 +417,8 @@ export function createRenderer(canvas, terrain) {
     text(spdLabel(spdKt), 24, 58, 34, PALETTE.text, 'left');
     text('KT', 24 + 34 * String(spdKt).length * 0.62 + 90, 66, 18, PALETTE.muted, 'left');
     text(hdgLabel(String(heading).padStart(3, '0')), 24, 98, 34, PALETTE.text, 'left');
+    const vs = Math.abs(state.vspeed) < 0.05 ? 0 : state.vspeed;
+    text(`V/S ${vs >= 0 ? '+' : ''}${vs.toFixed(1)} m/s`, 24, 138, 24, vs < -7 ? PALETTE.danger : PALETTE.muted, 'left');
     text(scoreLabel(state.score), FIELD.width - 24, 18, 34, PALETTE.text, 'right');
     text(ringLabel(`${state.ringsHit}/${terrain.rings.length}`), FIELD.width - 24, 58, 26, PALETTE.text, 'right');
     text(fuelLabel(`${Math.round(state.fuel)}`), FIELD.width - 24, 92, 26, state.fuel < 25 ? PALETTE.danger : PALETTE.text, 'right');
